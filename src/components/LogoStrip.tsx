@@ -47,30 +47,33 @@ const partnerLogos: PartnerLogo[] = [
 
 export function LogoStrip() {
   return (
-    <section className="py-12 md:py-16 px-4 sm:px-6 lg:px-8 bg-white">
-      <div className="max-w-[1200px] mx-auto w-full rounded-[10px] overflow-x-clip relative flex items-center select-none touch-pan-y partner-ticker-mask">
-        <div className="partner-ticker-track">
-          {[0, 1, 2].map((copyIndex) => (
-            <ul
-              key={copyIndex}
-              aria-hidden={copyIndex > 0 ? true : undefined}
-              className="flex shrink-0 items-center list-none p-0 m-0 gap-[48px] pr-[48px] md:gap-[72px] md:pr-[72px]"
-            >
-              {partnerLogos.map((logo) => (
-                <li
-                  key={`${copyIndex}-${logo.alt}`}
-                  className={`relative shrink-0 ${logo.className}`}
-                >
-                  <Image
-                    src={logo.src}
-                    alt={logo.alt}
-                    draggable={false}
-                    className={logo.imageClassName}
-                  />
-                </li>
-              ))}
-            </ul>
-          ))}
+    <section className="py-16 px-4 sm:px-6 lg:px-8 bg-white">
+      <div className="max-w-7xl mx-auto">
+        <p className="text-center text-sm text-gray-500 mb-12">Our partners</p>
+        <div className="max-w-[1200px] mx-auto w-full rounded-[10px] overflow-x-clip relative flex items-center select-none touch-pan-y partner-ticker-mask">
+          <div className="partner-ticker-track">
+            {[0, 1, 2].map((copyIndex) => (
+              <ul
+                key={copyIndex}
+                aria-hidden={copyIndex > 0 ? true : undefined}
+                className="flex shrink-0 items-center list-none p-0 m-0 gap-[48px] pr-[48px] md:gap-[72px] md:pr-[72px]"
+              >
+                {partnerLogos.map((logo) => (
+                  <li
+                    key={`${copyIndex}-${logo.alt}`}
+                    className={`relative shrink-0 ${logo.className}`}
+                  >
+                    <Image
+                      src={logo.src}
+                      alt={logo.alt}
+                      draggable={false}
+                      className={logo.imageClassName}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
         </div>
       </div>
     </section>

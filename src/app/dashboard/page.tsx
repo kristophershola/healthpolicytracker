@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/auth';
-import { AdminDashboard } from '@/components/dashboard/AdminDashboard';
+import BionisDashboardDemo from '@/components/watermelon/bionis-dashboard/demo';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,5 +13,5 @@ export default function DashboardPage() {
     redirect('/login');
   }
 
-  return <AdminDashboard user={user} />;
+  return <BionisDashboardDemo />;
 }

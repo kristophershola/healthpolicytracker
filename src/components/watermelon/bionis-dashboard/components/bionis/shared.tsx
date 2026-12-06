@@ -111,7 +111,7 @@ export function KeyMetricCard({
   return (
     <article
       className={cn(
-        'flex min-h-37.5 min-w-0 flex-col justify-between rounded-2xl border p-4',
+        'flex min-h-[9.375rem] min-w-0 flex-col justify-between rounded-2xl border p-4',
         className,
       )}
     >
@@ -164,7 +164,7 @@ export function KeyMetricCard({
         <div className="flex items-center gap-2">
           <TrendUpIcon
             className={cn(
-              isUp ? 'text-(--trend)' : 'rotate-180 text-destructive',
+              isUp ? 'text-[var(--trend)]' : 'rotate-180 text-destructive',
             )}
           />
           <p className="text-xs">
@@ -208,7 +208,7 @@ export function ScoreDonut({
 
   return (
     <div
-      className={cn('relative size-28.5 shrink-0', className)}
+      className={cn('relative size-[7.125rem] shrink-0', className)}
       style={style}
       {...props}
     >
@@ -315,7 +315,7 @@ function ChartTooltipFrame({
   children,
 }: ChartTooltipFrameProps) {
   return (
-    <div className="bionis-dashboard flex min-w-36 flex-col gap-1 rounded-lg border bg-(--chart-tooltip-bg)! p-1.5 text-xs shadow-md">
+    <div className="bionis-dashboard flex min-w-36 flex-col gap-1 rounded-lg border !bg-[var(--chart-tooltip-bg)] p-1.5 text-xs shadow-md">
       {title ? (
         <div className="flex items-center gap-1.5 px-2 py-1 text-muted-foreground">
           {Icon ? (
@@ -515,7 +515,7 @@ export function SleepBreakdownChart({
   return (
     <article
       className={cn(
-        'flex min-h-106.5 flex-col gap-8 rounded-2xl border bg-background p-4',
+        'flex min-h-[26.625rem] flex-col gap-8 rounded-2xl border bg-background p-4',
         className,
       )}
     >
@@ -525,19 +525,19 @@ export function SleepBreakdownChart({
             className="flex size-8 shrink-0 items-center justify-center rounded-lg text-white"
             style={{ backgroundColor: CHART_THEME_COLORS.prediction }}
           >
-            <MoonStarsIcon className="size-4.5" />
+            <MoonStarsIcon className="size-[1.125rem]" />
           </span>
           <h3 className="text-lg font-medium">Sleep breakdown</h3>
         </div>
         {flaggedNights > 0 ? (
-          <span className="h-8 inline-flex shrink-0 items-center gap-2 rounded-xl bg-(--chart-warn-bg) py-1 pr-4 pl-3 text-sm font-medium text-(--chart-warn)">
+          <span className="h-8 inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--chart-warn-bg)] py-1 pr-4 pl-3 text-sm font-medium text-[var(--chart-warn)]">
             <WarningFilledIcon className="size-5" />
             {flaggedNights} {flaggedNights === 1 ? 'night' : 'nights'} flagged
           </span>
         ) : null}
       </div>
 
-      <div className="h-82.5 w-full min-w-0">
+      <div className="h-[20.625rem] w-full min-w-0">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
@@ -647,34 +647,34 @@ export function ActivityTrendChart({
   return (
     <article
       className={cn(
-        'flex min-h-106.5 flex-col gap-4 rounded-2xl border bg-background p-4',
+        'flex min-h-[26.625rem] flex-col gap-4 rounded-2xl border bg-background p-4',
         className,
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex items-center gap-3">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-(--chart-sleep) text-white">
-            <HeartbeatIcon className="size-4.5" />
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--chart-sleep)] text-white">
+            <HeartbeatIcon className="size-[1.125rem]" />
           </span>
           <h3 className="text-lg font-medium">Activity & HRV trend</h3>
         </div>
-        <span className="h-8 inline-flex shrink-0 items-center rounded-xl bg-(--chart-period-bg) px-3 py-1 text-sm font-medium text-(--chart-period)">
+        <span className="h-8 inline-flex shrink-0 items-center rounded-xl bg-[var(--chart-period-bg)] px-3 py-1 text-sm font-medium text-[var(--chart-period)]">
           {periodLabel}
         </span>
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-3.5 sm:justify-end">
-        <div className="flex items-center gap-2 text-sm font-medium text-(--chart-axis)">
-          <span className="size-2 rounded-full bg-(--chart-steps)" />
+        <div className="flex items-center gap-2 text-sm font-medium text-[var(--chart-axis)]">
+          <span className="size-2 rounded-full bg-[var(--chart-steps)]" />
           Steps (÷1000)
         </div>
-        <div className="flex items-center gap-2 text-sm font-medium text-(--chart-axis)">
-          <span className="size-2 rounded-full bg-(--chart-recovery)" />
+        <div className="flex items-center gap-2 text-sm font-medium text-[var(--chart-axis)]">
+          <span className="size-2 rounded-full bg-[var(--chart-recovery)]" />
           Recovery score (÷10)
         </div>
       </div>
 
-      <div className="h-75 w-full min-w-0">
+      <div className="h-[18.75rem] w-full min-w-0">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={data}
@@ -840,7 +840,7 @@ export function SleepRecoveryTrendChart({
   return (
     <article
       className={cn(
-        'flex min-h-110 flex-col gap-5 rounded-2xl border bg-background p-4 md:p-6',
+        'flex min-h-[27.5rem] flex-col gap-5 rounded-2xl border bg-background p-4 md:p-6',
         className,
       )}
     >
@@ -850,13 +850,13 @@ export function SleepRecoveryTrendChart({
             className="flex size-8 shrink-0 items-center justify-center rounded-lg text-white"
             style={{ backgroundColor: CHART_THEME_COLORS.prediction }}
           >
-            <MoonStarsIcon className="size-4.5" />
+            <MoonStarsIcon className="size-[1.125rem]" />
           </span>
           <h3 className="text-lg font-medium tracking-tight">
             Sleep & recovery over time
           </h3>
         </div>
-        <span className="h-8 inline-flex shrink-0 items-center rounded-xl bg-(--live)/10 px-3 py-1 text-sm font-medium text-(--live)">
+        <span className="h-8 inline-flex shrink-0 items-center rounded-xl bg-[color-mix(in_srgb,var(--live)_10%,transparent)] px-3 py-1 text-sm font-medium text-[var(--live)]">
           Improving
         </span>
       </div>
@@ -1029,7 +1029,7 @@ export function RecoveryFactorsCard({
   return (
     <article
       className={cn(
-        'flex min-h-90 flex-1 flex-col justify-between rounded-2xl border p-4 md:p-5',
+        'flex min-h-[22.5rem] flex-1 flex-col justify-between rounded-2xl border p-4 md:p-5',
         className,
       )}
       style={{
@@ -1160,7 +1160,7 @@ export function RecoveryHeatmapCard({
   return (
     <article
       className={cn(
-        'flex min-h-90 flex-1 flex-col justify-between rounded-2xl border p-4 md:p-5',
+        'flex min-h-[22.5rem] flex-1 flex-col justify-between rounded-2xl border p-4 md:p-5',
         className,
       )}
       style={{

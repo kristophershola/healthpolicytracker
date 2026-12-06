@@ -77,20 +77,20 @@ const notificationToneClass: Record<
   { icon: string; bg: string }
 > = {
   warning: {
-    icon: '!text-(--prediction-warn) [&_*]:!text-(--prediction-warn)',
-    bg: 'bg-(--chart-warn-bg)',
+    icon: '!text-[var(--prediction-warn)] [&_*]:!text-[var(--prediction-warn)]',
+    bg: 'bg-[var(--chart-warn-bg)]',
   },
   success: {
-    icon: '!text-(--vital-good) [&_*]:!text-(--vital-good)',
-    bg: 'bg-(--vital-good)/10',
+    icon: '!text-[var(--vital-good)] [&_*]:!text-[var(--vital-good)]',
+    bg: 'bg-[color-mix(in_srgb,var(--vital-good)_10%,transparent)]',
   },
   info: {
-    icon: '!text-(--chart-period) [&_*]:!text-(--chart-period)',
-    bg: 'bg-(--chart-period-bg)',
+    icon: '!text-[var(--chart-period)] [&_*]:!text-[var(--chart-period)]',
+    bg: 'bg-[var(--chart-period-bg)]',
   },
   danger: {
-    icon: '!text-(--prediction-danger) [&_*]:!text-(--prediction-danger)',
-    bg: 'bg-(--prediction-danger)/10',
+    icon: '!text-[var(--prediction-danger)] [&_*]:!text-[var(--prediction-danger)]',
+    bg: 'bg-[color-mix(in_srgb,var(--prediction-danger)_10%,transparent)]',
   },
 }
 
@@ -157,7 +157,7 @@ export function DashboardTopbar() {
             </InputGroupAddon>
             <InputGroupInput
               ref={mobileSearchInputRef}
-              className="h-full px-1.5! text-sm tracking-tight placeholder:text-muted-foreground"
+              className="h-full !px-1.5 text-sm tracking-tight placeholder:text-muted-foreground"
               aria-label="Search"
               placeholder="search insights, goals, records..."
               value={searchQuery}
@@ -178,7 +178,7 @@ export function DashboardTopbar() {
       ) : (
         <>
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <SidebarTrigger className="size-11 shrink-0 md:hidden [&_svg]:size-5!" />
+            <SidebarTrigger className="size-11 shrink-0 md:hidden [&_svg]:!size-5" />
             <div className="flex items-center gap-3">
               <PageIcon className="hidden size-5 shrink-0 md:block" />
               <p className="truncate text-lg font-medium">
@@ -188,13 +188,13 @@ export function DashboardTopbar() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <InputGroup className="hidden h-11 w-70 max-w-full border-none bg-secondary py-1 pr-2 pl-3 md:flex">
+            <InputGroup className="hidden h-11 w-[17.5rem] max-w-full border-none bg-secondary py-1 pr-2 pl-3 md:flex">
               <InputGroupAddon className="pl-0 text-muted-foreground">
                 <SearchIcon />
               </InputGroupAddon>
               <InputGroupInput
                 ref={searchInputRef}
-                className="h-full px-1.5! text-sm tracking-tight placeholder:text-muted-foreground"
+                className="h-full !px-1.5 text-sm tracking-tight placeholder:text-muted-foreground"
                 aria-label="Search"
                 placeholder="search insights, goals, records..."
                 value={searchQuery}
@@ -222,7 +222,7 @@ export function DashboardTopbar() {
                   className="relative size-11"
                   aria-label="Notifications"
                 >
-                  <BellIcon className="size-6!" />
+                  <BellIcon className="!size-6" />
                   {notifications.some((item) => item.unread) ? (
                     <svg
                       aria-hidden
@@ -280,7 +280,7 @@ export function DashboardTopbar() {
                             {notification.unread ? (
                               <span
                                 aria-label="Unread"
-                                className="mt-1.5 size-1.5 shrink-0 rounded-full bg-(--live)"
+                                className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[var(--live)]"
                               />
                             ) : null}
                           </div>
@@ -330,7 +330,7 @@ export function DashboardTopbar() {
                         aria-hidden
                         className="block size-1.5 shrink-0 rounded-full bg-muted-foreground/50"
                       />
-                      <span className="text-(--live)">
+                      <span className="text-[var(--live)]">
                         {currentUser.planStatus}
                       </span>
                     </span>
@@ -357,7 +357,7 @@ export function DashboardTopbar() {
                             aria-hidden
                             className="block size-1.5 shrink-0 rounded-full bg-muted-foreground/50"
                           />
-                          <span className="text-(--live)">
+                          <span className="text-[var(--live)]">
                             {currentUser.planStatus}
                           </span>
                         </p>
@@ -369,7 +369,7 @@ export function DashboardTopbar() {
                         </p>
                       </div>
                     </div>
-                    <span className="inline-flex rounded-full bg-(--live)/10 px-2 py-0.5 text-xs font-medium text-(--live)">
+                    <span className="inline-flex rounded-full bg-[color-mix(in_srgb,var(--live)_10%,transparent)] px-2 py-0.5 text-xs font-medium text-[var(--live)]">
                       {profileHealthSummary.condition}
                     </span>
                     <p className="text-xs leading-relaxed text-muted-foreground">
@@ -415,8 +415,8 @@ export function DashboardTopbar() {
                         <p
                           className={cn(
                             'text-xs font-semibold tabular-nums',
-                            vital.tone === 'good' && 'text-(--vital-good)',
-                            vital.tone === 'warn' && 'text-(--chart-warn)',
+                            vital.tone === 'good' && 'text-[var(--vital-good)]',
+                            vital.tone === 'warn' && 'text-[var(--chart-warn)]',
                           )}
                         >
                           {vital.value}

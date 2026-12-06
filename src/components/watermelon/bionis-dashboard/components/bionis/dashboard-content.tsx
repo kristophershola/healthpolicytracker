@@ -65,15 +65,15 @@ const predictionToneIcon: Record<
 }
 
 const predictionToneClass: Record<HealthPredictionTone, string> = {
-  warning: 'text-(--prediction-warn)',
-  success: 'text-(--vital-good)',
-  danger: 'text-(--prediction-danger)',
+  warning: 'text-[var(--prediction-warn)]',
+  success: 'text-[var(--vital-good)]',
+  danger: 'text-[var(--prediction-danger)]',
 }
 
 const vitalToneClass: Record<BodyVitalTone, string> = {
-  good: 'text-(--vital-good)',
+  good: 'text-[var(--vital-good)]',
   neutral: 'text-foreground',
-  warn: 'text-(--chart-warn)',
+  warn: 'text-[var(--chart-warn)]',
 }
 
 const actionIcons: Record<
@@ -88,7 +88,7 @@ const actionIcons: Record<
 
 function InsightBadge({ children }: { children: string }) {
   return (
-    <span className="inline-flex shrink-0 items-center rounded-xl bg-background px-2.5 py-2 text-xs font-medium tracking-tight text-(--chart-period)">
+    <span className="inline-flex shrink-0 items-center rounded-xl bg-background px-2.5 py-2 text-xs font-medium tracking-tight text-[var(--chart-period)]">
       {children}
     </span>
   )
@@ -145,10 +145,10 @@ export function DashboardContent() {
       </div>
 
       <section className="flex items-center gap-6">
-        <div className="flex min-h-28.5 flex-col justify-between gap-4">
+        <div className="flex min-h-[7.125rem] flex-col justify-between gap-4">
           <h2 className="text-lg font-medium">Overall Wellness</h2>
           <div className="flex flex-col gap-2">
-            <span className="inline-flex w-fit rounded-xl bg-(--live)/10 px-3 py-1 text-sm font-medium text-(--live)">
+            <span className="inline-flex w-fit rounded-xl bg-[color-mix(in_srgb,var(--live)_10%,transparent)] px-3 py-1 text-sm font-medium text-[var(--live)]">
               {wellness.condition}
             </span>
             <p className="max-w-md text-sm leading-[1.4] text-muted-foreground">
@@ -194,10 +194,10 @@ export function DashboardContent() {
       </section>
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <article className="flex min-h-85.5 flex-col gap-6 rounded-2xl border bg-[linear-gradient(180deg,rgb(99_102_241/0.08)_0%,transparent_42%)] p-4">
+        <article className="flex min-h-[21.375rem] flex-col gap-6 rounded-2xl border bg-[linear-gradient(180deg,rgb(99_102_241/0.08)_0%,transparent_42%)] p-4">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="flex items-center gap-2">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-(--insight-prediction) text-white">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--insight-prediction)] text-white">
                 <Sparkles3FilledIcon className="size-4" />
               </span>
               <h3 className="font-medium">Health Prediction</h3>
@@ -228,10 +228,10 @@ export function DashboardContent() {
           </div>
         </article>
 
-        <article className="flex min-h-85.5 flex-col gap-6 rounded-2xl border bg-[linear-gradient(180deg,rgb(247_46_46/0.08)_0%,transparent_42%)] p-4">
+        <article className="flex min-h-[21.375rem] flex-col gap-6 rounded-2xl border bg-[linear-gradient(180deg,rgb(247_46_46/0.08)_0%,transparent_42%)] p-4">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="flex items-center gap-2">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-(--insight-vitals) text-white">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--insight-vitals)] text-white">
                 <HeartbeatFilledIcon className="size-4" />
               </span>
               <h3 className="font-medium">Body Vitals</h3>
@@ -261,9 +261,9 @@ export function DashboardContent() {
           </div>
         </article>
 
-        <article className="flex min-h-85.5 flex-col gap-6 rounded-2xl border bg-[linear-gradient(180deg,rgb(20_184_166/0.08)_0%,transparent_42%)] p-4">
+        <article className="flex min-h-[21.375rem] flex-col gap-6 rounded-2xl border bg-[linear-gradient(180deg,rgb(20_184_166/0.08)_0%,transparent_42%)] p-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-(--insight-actions) text-white">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-[var(--insight-actions)] text-white">
               <BlingFilledIcon className="size-4" />
             </span>
             <h3 className="font-medium">Recommended actions</h3>

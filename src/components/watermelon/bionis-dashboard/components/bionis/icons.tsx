@@ -183,7 +183,7 @@ export function SidebarCollapseIcon({ className, ...props }: IconProps) {
       viewBox="0 0 15 15.625"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={cn('size-3.75', className)}
+      className={cn('size-[0.9375rem]', className)}
       {...props}
     >
       <path

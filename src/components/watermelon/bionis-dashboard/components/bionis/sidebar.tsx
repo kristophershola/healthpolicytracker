@@ -51,8 +51,8 @@ const menuButtonClassName = cn(
   'aria-[current=page]:border-border aria-[current=page]:bg-background aria-[current=page]:font-medium aria-[current=page]:text-sidebar-accent-foreground aria-[current=page]:shadow-[1px_2px_12px_rgba(158,158,158,0.08)]',
   'dark:aria-[current=page]:border-transparent dark:aria-[current=page]:bg-sidebar-accent dark:aria-[current=page]:shadow-[1px_2px_12px_rgba(0,0,0,0.25)]',
   'hover:bg-sidebar-accent data-open:bg-background data-open:text-sidebar-accent-foreground dark:data-open:bg-sidebar-accent',
-  '[&_svg]:size-5!',
-  'group-data-[collapsible=icon]:size-11! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:[&>span]:hidden',
+  '[&_svg]:!size-5',
+  'group-data-[collapsible=icon]:!size-11 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:[&>span]:hidden',
 )
 
 function NavItem({ item }: { item: NavigationItem }) {
@@ -224,7 +224,7 @@ function CollapseControl({
       <button
         type="button"
         onClick={onToggle}
-        className="flex size-9.5 shrink-0 items-center justify-center rounded-lg hover:bg-sidebar-accent transition-colors"
+        className="flex size-[2.375rem] shrink-0 items-center justify-center rounded-lg hover:bg-sidebar-accent transition-colors"
         aria-label="Collapse sidebar"
       >
         <SidebarCollapseIcon className="-rotate-90" />
@@ -309,12 +309,12 @@ export function DashboardSidebar() {
       <SidebarHeader
         className={cn(
           'h-16 flex-row items-center border-b border-sidebar-border transition-[padding] md:h-20',
-          collapsed ? 'justify-start px-3' : 'justify-between gap-4.75 px-4',
+          collapsed ? 'justify-start px-3' : 'justify-between gap-[1.1875rem] px-4',
         )}
       >
         {!collapsed && (
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <BionisLogo className="size-5.5 shrink-0" />
+            <BionisLogo className="size-[1.375rem] shrink-0" />
             <span className="truncate text-xl font-semibold tracking-tight">
               Bionis
             </span>
@@ -323,7 +323,7 @@ export function DashboardSidebar() {
         <CollapseControl collapsed={collapsed} onToggle={toggleSidebar} />
       </SidebarHeader>
 
-      <SidebarContent className="gap-4 overflow-x-hidden overflow-y-auto px-3 py-4 group-data-[collapsible=icon]:overflow-y-auto!">
+      <SidebarContent className="gap-4 overflow-x-hidden overflow-y-auto px-3 py-4 group-data-[collapsible=icon]:!overflow-y-auto">
         {navigationGroups.map((group) => (
           <SidebarGroup key={group.label} className="gap-2 p-0">
             <SidebarGroupLabel className="h-auto px-3 py-1 text-base font-normal tracking-tight text-muted-foreground">

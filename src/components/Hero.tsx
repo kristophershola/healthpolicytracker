@@ -35,7 +35,7 @@ export function Hero() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between pb-4 border-b border-gray-200">
                     <h3 className="text-sm font-semibold text-gray-900">
-                      Recent Bills
+                      Recent Commitments
                     </h3>
                     <span className="text-xs text-gray-500">Last 7 days</span>
                   </div>

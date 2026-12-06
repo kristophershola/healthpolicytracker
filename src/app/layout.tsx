@@ -11,12 +11,12 @@ export const metadata: Metadata = {
   title:
     'OpenPolicy - Track Health Commitments. Measure Real Progress. Demand Accountability.',
   description:
-    'OpenPolicy helps organizations track legislation, understand regulatory changes, and act on policy developments with AI-powered insights.',
+    'Every health policy decision on public record. See what changed, what it means, and what to do next.',
   openGraph: {
     title:
       'OpenPolicy - Track Health Commitments. Measure Real Progress. Demand Accountability.',
     description:
-      'Track legislation, understand regulatory changes, and act on policy developments with AI-powered insights.',
+      'Every health policy decision on public record. See what changed, what it means, and what to do next.',
     images: [
       {
         url: 'https://bolt.new/static/og_default.png',
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     title:
       'OpenPolicy - Track Health Commitments. Measure Real Progress. Demand Accountability.',
     description:
-      'Track legislation, understand regulatory changes, and act on policy developments with AI-powered insights.',
+      'Every health policy decision on public record. See what changed, what it means, and what to do next.',
     images: [
       {
         url: 'https://bolt.new/static/og_default.png',

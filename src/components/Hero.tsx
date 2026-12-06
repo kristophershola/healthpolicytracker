@@ -12,9 +12,8 @@ export function Hero() {
               Accountability.
             </h1>
             <p className="text-lg sm:text-xl text-gray-600 leading-relaxed">
-              OpenPolicy helps organizations track legislation, understand
-              regulatory changes, and act on policy developments with AI-powered
-              insights.
+              Every health policy decision on public record. See what changed,
+              what it means, and what to do next.
             </p>
             <Button
               asChild

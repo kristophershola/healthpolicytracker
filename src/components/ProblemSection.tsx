@@ -30,7 +30,7 @@ export function ProblemSection() {
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold text-gray-900">
-                    Tracking Overview
+                    At A Glance
                   </h3>
                   <span className="text-sm text-gray-500">This month</span>
                 </div>

@@ -29,7 +29,7 @@ export function Navbar() {
           </div>
           <div className="flex items-center gap-3">
             <Button variant="outline" className="hidden sm:inline-flex">
-              Get Early Access
+              Explore Commitments
             </Button>
             <Button className="bg-black text-white hover:bg-black/90">
               Book a Meeting

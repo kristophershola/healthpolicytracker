@@ -24,7 +24,7 @@ export function Hero() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Get Early Access
+                Explore Commitments
               </a>
             </Button>
           </div>

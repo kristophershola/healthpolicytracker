@@ -8,9 +8,11 @@ export function Hero() {
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           <div className="space-y-8">
             <h1 className="text-4xl sm:text-5xl text-black leading-tight">
-              Policy Intelligence
+              Track Health Commitments.
               <br />
-              for Smarter Decisions
+              Measure Real Progress.
+              <br />
+              Demand Accountability.
             </h1>
             <p className="text-lg sm:text-xl text-gray-600 leading-relaxed">
               OpenPolicy helps organizations track legislation, understand

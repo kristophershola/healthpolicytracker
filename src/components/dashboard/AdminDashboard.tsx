@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  Building2,
   Calendar,
   ChartBar,
   CircleAlert,
@@ -20,6 +21,7 @@ import {
   Sparkles,
   Trash2,
   TrendingUp,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react';
@@ -29,13 +31,23 @@ import { Label } from '@/components/ui/label';
 import {
   INITIAL_COMMITMENTS,
   INITIAL_PARTNERS,
+  INITIAL_USERS,
   type Commitment,
   type CommitmentSector,
   type CommitmentStatus,
+  type ManagedUser,
   type PartnerItem,
+  type UserRole,
+  type UserStatus,
 } from '@/data/commitments';
 
-type NavTab = 'overview' | 'commitments' | 'briefs' | 'partners' | 'settings';
+type NavTab =
+  | 'overview'
+  | 'commitments'
+  | 'briefs'
+  | 'partners'
+  | 'users'
+  | 'settings';
 
 interface AdminUser {
   email: string;
@@ -46,12 +58,19 @@ interface AdminUser {
 
 const STORAGE_KEY_COMMITMENTS = 'hpt_admin_commitments_v1';
 const STORAGE_KEY_PARTNERS = 'hpt_admin_partners_v1';
+const STORAGE_KEY_USERS = 'hpt_admin_users_v1';
 
 const STATUS_STYLES: Record<CommitmentStatus, string> = {
   Urgent: 'bg-red-50 text-red-700 border-red-200',
   'Under Review': 'bg-amber-50 text-amber-700 border-amber-200',
   'On Track': 'bg-blue-50 text-blue-700 border-blue-200',
   Completed: 'bg-green-50 text-green-700 border-green-200',
+};
+
+const USER_STATUS_STYLES: Record<UserStatus, string> = {
+  Active: 'bg-green-50 text-green-700 border-green-200',
+  Invited: 'bg-amber-50 text-amber-700 border-amber-200',
+  Suspended: 'bg-red-50 text-red-700 border-red-200',
 };
 
 export function AdminDashboard({ user }: { user: AdminUser }) {
@@ -62,12 +81,14 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
   const [commitments, setCommitments] =
     useState<Commitment[]>(INITIAL_COMMITMENTS);
   const [partners, setPartners] = useState<PartnerItem[]>(INITIAL_PARTNERS);
+  const [users, setUsers] = useState<ManagedUser[]>(INITIAL_USERS);
   const [hydrated, setHydrated] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | CommitmentStatus>(
     'All'
   );
+  const [roleFilter, setRoleFilter] = useState<'All' | UserRole>('All');
   const [selectedCommitment, setSelectedCommitment] =
     useState<Commitment | null>(null);
 
@@ -79,6 +100,14 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
   const [newStatus, setNewStatus] = useState<CommitmentStatus>('Under Review');
   const [newTimeline, setNewTimeline] = useState('90 days');
   const [newSummary, setNewSummary] = useState('');
+
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+  const [newUserName, setNewUserName] = useState('');
+  const [newUserEmail, setNewUserEmail] = useState('');
+  const [newUserRole, setNewUserRole] = useState<UserRole>('Policy Analyst');
+  const [newUserDept, setNewUserDept] = useState('Health Policy');
+  const [newUserStatus, setNewUserStatus] = useState<UserStatus>('Active');
+  const [userFormError, setUserFormError] = useState('');
 
   const [emailAlerts, setEmailAlerts] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(true);
@@ -99,6 +128,13 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
         const parsed = JSON.parse(savedPartners);
         if (Array.isArray(parsed) && parsed.length > 0) {
           setPartners(parsed);
+        }
+      }
+      const savedUsers = localStorage.getItem(STORAGE_KEY_USERS);
+      if (savedUsers) {
+        const parsed = JSON.parse(savedUsers);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setUsers(parsed);
         }
       }
     } catch {
@@ -128,6 +164,15 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
       // Ignore storage write errors
     }
   }, [partners, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [users, hydrated]);
 
   const filteredCommitments = useMemo(() => {
     return commitments.filter((item) => {
@@ -272,12 +317,91 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
     );
   };
 
+  const filteredUsers = useMemo(() => {
+    return users.filter((u) => {
+      const matchesRole = roleFilter === 'All' || u.role === roleFilter;
+      const q = searchQuery.trim().toLowerCase();
+      const matchesQuery =
+        !q ||
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        u.department.toLowerCase().includes(q) ||
+        u.role.toLowerCase().includes(q);
+      return matchesRole && matchesQuery;
+    });
+  }, [users, roleFilter, searchQuery]);
+
+  const userStats = useMemo(() => {
+    return {
+      total: users.length,
+      active: users.filter((u) => u.status === 'Active').length,
+      invited: users.filter((u) => u.status === 'Invited').length,
+      admins: users.filter((u) => u.role === 'Administrator').length,
+    };
+  }, [users]);
+
+  const handleCreateUser = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const trimmedEmail = newUserEmail.trim().toLowerCase();
+    if (!newUserName.trim() || !trimmedEmail) return;
+
+    if (users.some((u) => u.email.toLowerCase() === trimmedEmail)) {
+      setUserFormError('A user with this email already exists.');
+      return;
+    }
+
+    const created: ManagedUser = {
+      id: `usr-${Date.now()}`,
+      name: newUserName.trim(),
+      email: trimmedEmail,
+      role: newUserRole,
+      department: newUserDept.trim() || 'Health Policy',
+      status: newUserStatus,
+      lastActive:
+        newUserStatus === 'Invited' ? 'Invite sent just now' : 'Just added',
+    };
+
+    setUsers((prev) => [...prev, created]);
+    setNewUserName('');
+    setNewUserEmail('');
+    setNewUserRole('Policy Analyst');
+    setNewUserDept('Health Policy');
+    setNewUserStatus('Active');
+    setUserFormError('');
+    setIsUserModalOpen(false);
+  };
+
+  const handleUserRoleChange = (id: string, role: UserRole) => {
+    setUsers((prev) =>
+      prev.map((u) => (u.id === id && !u.isPrimary ? { ...u, role } : u))
+    );
+  };
+
+  const handleUserStatusChange = (id: string, status: UserStatus) => {
+    setUsers((prev) =>
+      prev.map((u) => (u.id === id && !u.isPrimary ? { ...u, status } : u))
+    );
+  };
+
+  const handleDeleteUser = (id: string) => {
+    setUsers((prev) => prev.filter((u) => u.id !== id || u.isPrimary));
+  };
+
+  const getInitials = (name: string) =>
+    name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || '')
+      .join('');
+
   const navItems: { id: NavTab; label: string; icon: typeof LayoutDashboard }[] =
     [
       { id: 'overview', label: 'Overview', icon: LayoutDashboard },
       { id: 'commitments', label: 'Commitments', icon: FileText },
       { id: 'briefs', label: 'AI Briefs', icon: Sparkles },
-      { id: 'partners', label: 'Partners', icon: Users },
+      { id: 'partners', label: 'Partners', icon: Building2 },
+      { id: 'users', label: 'Users', icon: Users },
       { id: 'settings', label: 'Settings', icon: Settings },
     ];
 
@@ -418,7 +542,11 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
               <Menu className="w-5 h-5" />
             </button>
             <h1 className="text-lg font-semibold text-gray-900 capitalize truncate">
-              {activeTab === 'briefs' ? 'AI Policy Briefs' : activeTab}
+              {activeTab === 'briefs'
+                ? 'AI Policy Briefs'
+                : activeTab === 'users'
+                  ? 'User Management'
+                  : activeTab}
             </h1>
           </div>
 
@@ -428,7 +556,11 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search commitments..."
+                placeholder={
+                  activeTab === 'users'
+                    ? 'Search users...'
+                    : 'Search commitments...'
+                }
                 className="pl-9 h-9 bg-gray-50 border-gray-200"
               />
             </div>
@@ -441,14 +573,28 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
 
-            <Button
-              onClick={() => setIsModalOpen(true)}
-              className="bg-black text-white hover:bg-gray-800 h-9 px-3.5 gap-1.5"
-            >
-              <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">New Commitment</span>
-              <span className="sm:hidden">New</span>
-            </Button>
+            {activeTab === 'users' ? (
+              <Button
+                onClick={() => {
+                  setUserFormError('');
+                  setIsUserModalOpen(true);
+                }}
+                className="bg-black text-white hover:bg-gray-800 h-9 px-3.5 gap-1.5"
+              >
+                <UserPlus className="w-4 h-4" />
+                <span className="hidden sm:inline">Add User</span>
+                <span className="sm:hidden">Add</span>
+              </Button>
+            ) : (
+              <Button
+                onClick={() => setIsModalOpen(true)}
+                className="bg-black text-white hover:bg-gray-800 h-9 px-3.5 gap-1.5"
+              >
+                <Plus className="w-4 h-4" />
+                <span className="hidden sm:inline">New Commitment</span>
+                <span className="sm:hidden">New</span>
+              </Button>
+            )}
           </div>
         </header>
 
@@ -909,6 +1055,205 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
             </div>
           )}
 
+          {/* USERS TAB */}
+          {activeTab === 'users' && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                  <p className="text-xs font-medium text-gray-500">
+                    Total Users
+                  </p>
+                  <p className="text-2xl font-bold text-gray-900 mt-2">
+                    {userStats.total}
+                  </p>
+                </div>
+                <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                  <p className="text-xs font-medium text-gray-500">Active</p>
+                  <p className="text-2xl font-bold text-gray-900 mt-2">
+                    {userStats.active}
+                  </p>
+                </div>
+                <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                  <p className="text-xs font-medium text-gray-500">
+                    Pending Invites
+                  </p>
+                  <p className="text-2xl font-bold text-gray-900 mt-2">
+                    {userStats.invited}
+                  </p>
+                </div>
+                <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+                  <p className="text-xs font-medium text-gray-500">
+                    Administrators
+                  </p>
+                  <p className="text-2xl font-bold text-gray-900 mt-2">
+                    {userStats.admins}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {(
+                    [
+                      'All',
+                      'Administrator',
+                      'Policy Analyst',
+                      'State Focal Person',
+                      'Viewer',
+                    ] as const
+                  ).map((role) => (
+                    <button
+                      key={role}
+                      onClick={() => setRoleFilter(role)}
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        roleFilter === role
+                          ? 'bg-black text-white'
+                          : 'bg-white border border-gray-200 text-gray-700 hover:border-gray-300'
+                      }`}
+                    >
+                      {role}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500">
+                  Showing {filteredUsers.length} of {users.length} users
+                </p>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-gray-200 bg-gray-50/70 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="py-3.5 px-6">User</th>
+                        <th className="py-3.5 px-4">Role</th>
+                        <th className="py-3.5 px-4">Department</th>
+                        <th className="py-3.5 px-4">Status</th>
+                        <th className="py-3.5 px-4">Last Active</th>
+                        <th className="py-3.5 px-6 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 text-sm">
+                      {filteredUsers.map((u) => (
+                        <tr
+                          key={u.id}
+                          className="hover:bg-gray-50/80 transition-colors"
+                        >
+                          <td className="py-4 px-6">
+                            <div className="flex items-center gap-3">
+                              <div className="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
+                                {getInitials(u.name)}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <p className="font-medium text-gray-900 truncate">
+                                    {u.name}
+                                  </p>
+                                  {u.isPrimary && (
+                                    <span className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 border border-gray-200">
+                                      Primary
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-xs text-gray-500 truncate">
+                                  {u.email}
+                                </p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="py-4 px-4 whitespace-nowrap">
+                            {u.isPrimary ? (
+                              <span className="text-xs font-medium text-gray-900">
+                                {u.role}
+                              </span>
+                            ) : (
+                              <select
+                                value={u.role}
+                                onChange={(e) =>
+                                  handleUserRoleChange(
+                                    u.id,
+                                    e.target.value as UserRole
+                                  )
+                                }
+                                className="text-xs font-medium px-2.5 py-1.5 rounded-md border border-gray-200 bg-white text-gray-800 cursor-pointer focus:outline-none focus:border-black"
+                              >
+                                <option value="Administrator">
+                                  Administrator
+                                </option>
+                                <option value="Policy Analyst">
+                                  Policy Analyst
+                                </option>
+                                <option value="State Focal Person">
+                                  State Focal Person
+                                </option>
+                                <option value="Viewer">Viewer</option>
+                              </select>
+                            )}
+                          </td>
+                          <td className="py-4 px-4 text-gray-600 whitespace-nowrap">
+                            {u.department}
+                          </td>
+                          <td className="py-4 px-4 whitespace-nowrap">
+                            {u.isPrimary ? (
+                              <span
+                                className={`text-xs font-medium px-2.5 py-1 rounded-full border ${USER_STATUS_STYLES[u.status]}`}
+                              >
+                                {u.status}
+                              </span>
+                            ) : (
+                              <select
+                                value={u.status}
+                                onChange={(e) =>
+                                  handleUserStatusChange(
+                                    u.id,
+                                    e.target.value as UserStatus
+                                  )
+                                }
+                                className={`text-xs font-medium px-2.5 py-1 rounded-full border cursor-pointer focus:outline-none ${USER_STATUS_STYLES[u.status]}`}
+                              >
+                                <option value="Active">Active</option>
+                                <option value="Invited">Invited</option>
+                                <option value="Suspended">Suspended</option>
+                              </select>
+                            )}
+                          </td>
+                          <td className="py-4 px-4 text-xs text-gray-500 whitespace-nowrap">
+                            {u.lastActive}
+                          </td>
+                          <td className="py-4 px-6 text-right whitespace-nowrap">
+                            {u.isPrimary ? (
+                              <span className="text-xs text-gray-400">
+                                Protected
+                              </span>
+                            ) : (
+                              <button
+                                onClick={() => handleDeleteUser(u.id)}
+                                className="p-1.5 text-gray-400 hover:text-red-600 rounded-md transition-colors"
+                                aria-label={`Remove ${u.name}`}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                      {filteredUsers.length === 0 && (
+                        <tr>
+                          <td
+                            colSpan={6}
+                            className="py-12 text-center text-sm text-gray-500"
+                          >
+                            No users match your current filter.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* SETTINGS TAB */}
           {activeTab === 'settings' && (
             <div className="max-w-2xl space-y-6">
@@ -977,6 +1322,118 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
           )}
         </main>
       </div>
+
+      {/* Add User Modal */}
+      {isUserModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+          <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 max-w-md w-full p-6 space-y-5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Add Staff User
+              </h3>
+              <button
+                onClick={() => setIsUserModalOpen(false)}
+                className="text-gray-400 hover:text-black p-1"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateUser} className="space-y-4">
+              {userFormError && (
+                <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">
+                  {userFormError}
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <Label htmlFor="usr-name">Full Name</Label>
+                <Input
+                  id="usr-name"
+                  placeholder="e.g. Dr. Ngozi Okafor"
+                  value={newUserName}
+                  onChange={(e) => setNewUserName(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="usr-email">Work Email</Label>
+                <Input
+                  id="usr-email"
+                  type="email"
+                  placeholder="name@ismph.org"
+                  value={newUserEmail}
+                  onChange={(e) => {
+                    setNewUserEmail(e.target.value);
+                    setUserFormError('');
+                  }}
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="usr-role">Role</Label>
+                  <select
+                    id="usr-role"
+                    value={newUserRole}
+                    onChange={(e) => setNewUserRole(e.target.value as UserRole)}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    <option value="Administrator">Administrator</option>
+                    <option value="Policy Analyst">Policy Analyst</option>
+                    <option value="State Focal Person">
+                      State Focal Person
+                    </option>
+                    <option value="Viewer">Viewer</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="usr-status">Initial Status</Label>
+                  <select
+                    id="usr-status"
+                    value={newUserStatus}
+                    onChange={(e) =>
+                      setNewUserStatus(e.target.value as UserStatus)
+                    }
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    <option value="Active">Active</option>
+                    <option value="Invited">Invited</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="usr-dept">Department</Label>
+                <Input
+                  id="usr-dept"
+                  placeholder="e.g. Health Financing"
+                  value={newUserDept}
+                  onChange={(e) => setNewUserDept(e.target.value)}
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsUserModalOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="bg-black text-white hover:bg-gray-800"
+                >
+                  Create User
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Add Commitment Modal */}
       {isModalOpen && (

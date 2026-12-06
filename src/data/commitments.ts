@@ -33,6 +33,25 @@ export interface PartnerItem {
   commitmentsTracked: number;
 }
 
+export type UserRole =
+  | 'Administrator'
+  | 'Policy Analyst'
+  | 'State Focal Person'
+  | 'Viewer';
+
+export type UserStatus = 'Active' | 'Invited' | 'Suspended';
+
+export interface ManagedUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  department: string;
+  status: UserStatus;
+  lastActive: string;
+  isPrimary?: boolean;
+}
+
 export const INITIAL_COMMITMENTS: Commitment[] = [
   {
     id: 'cmt-1',
@@ -169,5 +188,54 @@ export const INITIAL_PARTNERS: PartnerItem[] = [
     focus: 'Community Advocacy & Access',
     active: true,
     commitmentsTracked: 21,
+  },
+];
+
+export const INITIAL_USERS: ManagedUser[] = [
+  {
+    id: 'usr-1',
+    name: 'ISMPH Admin',
+    email: 'admin@ismph.org',
+    role: 'Administrator',
+    department: 'Executive & Governance',
+    status: 'Active',
+    lastActive: 'Online now',
+    isPrimary: true,
+  },
+  {
+    id: 'usr-2',
+    name: 'Dr. Amina Bello',
+    email: 'amina.bello@ismph.org',
+    role: 'Policy Analyst',
+    department: 'Health Financing',
+    status: 'Active',
+    lastActive: '14 mins ago',
+  },
+  {
+    id: 'usr-3',
+    name: 'Chukwuemeka Okafor',
+    email: 'c.okafor@ismph.org',
+    role: 'State Focal Person',
+    department: 'Subnational Tracking',
+    status: 'Active',
+    lastActive: '2 hours ago',
+  },
+  {
+    id: 'usr-4',
+    name: 'Fatima Yusuf',
+    email: 'fatima.yusuf@ismph.org',
+    role: 'Policy Analyst',
+    department: 'Maternal & Child Health',
+    status: 'Invited',
+    lastActive: 'Invite sent 1d ago',
+  },
+  {
+    id: 'usr-5',
+    name: 'Tunde Adeyemi',
+    email: 'tunde.adeyemi@ismph.org',
+    role: 'Viewer',
+    department: 'Media & Advocacy',
+    status: 'Suspended',
+    lastActive: '12 days ago',
   },
 ];

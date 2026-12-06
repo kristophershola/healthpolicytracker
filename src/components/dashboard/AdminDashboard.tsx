@@ -7,12 +7,16 @@ import {
   Building2,
   Calendar,
   ChartBar,
+  Check,
   CircleAlert,
   CircleCheck,
+  Copy,
   ExternalLink,
   FileText,
   LayoutDashboard,
+  Loader2,
   LogOut,
+  Mail,
   Menu,
   Plus,
   Search,
@@ -104,10 +108,17 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [newUserName, setNewUserName] = useState('');
   const [newUserEmail, setNewUserEmail] = useState('');
-  const [newUserRole, setNewUserRole] = useState<UserRole>('Policy Analyst');
+  const [newUserRole, setNewUserRole] = useState<UserRole>('Standard User');
   const [newUserDept, setNewUserDept] = useState('Health Policy');
-  const [newUserStatus, setNewUserStatus] = useState<UserStatus>('Active');
   const [userFormError, setUserFormError] = useState('');
+  const [isSendingInvite, setIsSendingInvite] = useState(false);
+  const [inviteNotice, setInviteNotice] = useState<{
+    email: string;
+    emailSent: boolean;
+    message: string;
+    setPasswordUrl: string;
+  } | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const [emailAlerts, setEmailAlerts] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(true);
@@ -134,7 +145,14 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
       if (savedUsers) {
         const parsed = JSON.parse(savedUsers);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setUsers(parsed);
+          const normalized: ManagedUser[] = parsed.map((u) => ({
+            ...u,
+            role:
+              u.role === 'Superuser' || u.role === 'Administrator'
+                ? 'Superuser'
+                : 'Standard User',
+          }));
+          setUsers(normalized);
         }
       }
     } catch {
@@ -336,11 +354,33 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
       total: users.length,
       active: users.filter((u) => u.status === 'Active').length,
       invited: users.filter((u) => u.status === 'Invited').length,
-      admins: users.filter((u) => u.role === 'Administrator').length,
+      superusers: users.filter((u) => u.role === 'Superuser').length,
     };
   }, [users]);
 
-  const handleCreateUser = (e: FormEvent<HTMLFormElement>) => {
+  const sendPasswordSetLink = async (
+    email: string,
+    name: string,
+    role: UserRole
+  ) => {
+    const res = await fetch('/api/users/invite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, name, role }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.error || 'Failed to send password setup link.');
+    }
+    return data as {
+      ok: boolean;
+      emailSent: boolean;
+      setPasswordUrl: string;
+      message: string;
+    };
+  };
+
+  const handleCreateUser = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const trimmedEmail = newUserEmail.trim().toLowerCase();
     if (!newUserName.trim() || !trimmedEmail) return;
@@ -350,25 +390,84 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
       return;
     }
 
-    const created: ManagedUser = {
-      id: `usr-${Date.now()}`,
-      name: newUserName.trim(),
-      email: trimmedEmail,
-      role: newUserRole,
-      department: newUserDept.trim() || 'Health Policy',
-      status: newUserStatus,
-      lastActive:
-        newUserStatus === 'Invited' ? 'Invite sent just now' : 'Just added',
-    };
-
-    setUsers((prev) => [...prev, created]);
-    setNewUserName('');
-    setNewUserEmail('');
-    setNewUserRole('Policy Analyst');
-    setNewUserDept('Health Policy');
-    setNewUserStatus('Active');
+    setIsSendingInvite(true);
     setUserFormError('');
-    setIsUserModalOpen(false);
+
+    try {
+      const inviteResult = await sendPasswordSetLink(
+        trimmedEmail,
+        newUserName.trim(),
+        newUserRole
+      );
+
+      const created: ManagedUser = {
+        id: `usr-${Date.now()}`,
+        name: newUserName.trim(),
+        email: trimmedEmail,
+        role: newUserRole,
+        department: newUserDept.trim() || 'Health Policy',
+        status: 'Invited',
+        lastActive: 'Password link sent just now',
+      };
+
+      setUsers((prev) => [...prev, created]);
+      setInviteNotice({
+        email: trimmedEmail,
+        emailSent: inviteResult.emailSent,
+        message: inviteResult.message,
+        setPasswordUrl: inviteResult.setPasswordUrl,
+      });
+      setCopiedLink(false);
+      setNewUserName('');
+      setNewUserEmail('');
+      setNewUserRole('Standard User');
+      setNewUserDept('Health Policy');
+      setIsUserModalOpen(false);
+    } catch (err) {
+      setUserFormError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to send password setup link.'
+      );
+    } finally {
+      setIsSendingInvite(false);
+    }
+  };
+
+  const handleResendInvite = async (targetUser: ManagedUser) => {
+    try {
+      const inviteResult = await sendPasswordSetLink(
+        targetUser.email,
+        targetUser.name,
+        targetUser.role
+      );
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === targetUser.id
+            ? { ...u, lastActive: 'Password link resent just now' }
+            : u
+        )
+      );
+      setInviteNotice({
+        email: targetUser.email,
+        emailSent: inviteResult.emailSent,
+        message: inviteResult.message,
+        setPasswordUrl: inviteResult.setPasswordUrl,
+      });
+      setCopiedLink(false);
+    } catch {
+      // Ignore transient error
+    }
+  };
+
+  const handleCopyInviteLink = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // Clipboard unavailable
+    }
   };
 
   const handleUserRoleChange = (id: string, role: UserRole) => {
@@ -1058,6 +1157,79 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
           {/* USERS TAB */}
           {activeTab === 'users' && (
             <div className="space-y-6">
+              {inviteNotice && (
+                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <Mail className="w-4 h-4" />
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-sm font-semibold text-gray-900">
+                          {inviteNotice.emailSent
+                            ? `Password setup email sent to ${inviteNotice.email}`
+                            : `Password setup link ready for ${inviteNotice.email}`}
+                        </p>
+                        <p className="text-xs text-gray-600">
+                          {inviteNotice.message}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setInviteNotice(null)}
+                      className="text-gray-400 hover:text-black p-1"
+                      aria-label="Dismiss notice"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pl-11">
+                    <Input
+                      value={inviteNotice.setPasswordUrl}
+                      readOnly
+                      className="h-9 text-xs bg-gray-50 font-mono"
+                    />
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          handleCopyInviteLink(inviteNotice.setPasswordUrl)
+                        }
+                        className="gap-1.5"
+                      >
+                        {copiedLink ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-green-600" />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copy Link</span>
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        asChild
+                        size="sm"
+                        className="bg-black text-white hover:bg-gray-800 gap-1.5"
+                      >
+                        <a
+                          href={inviteNotice.setPasswordUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span>Open</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
                   <p className="text-xs font-medium text-gray-500">
@@ -1083,37 +1255,31 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
                 </div>
                 <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
                   <p className="text-xs font-medium text-gray-500">
-                    Administrators
+                    Superusers
                   </p>
                   <p className="text-2xl font-bold text-gray-900 mt-2">
-                    {userStats.admins}
+                    {userStats.superusers}
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  {(
-                    [
-                      'All',
-                      'Administrator',
-                      'Policy Analyst',
-                      'State Focal Person',
-                      'Viewer',
-                    ] as const
-                  ).map((role) => (
-                    <button
-                      key={role}
-                      onClick={() => setRoleFilter(role)}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                        roleFilter === role
-                          ? 'bg-black text-white'
-                          : 'bg-white border border-gray-200 text-gray-700 hover:border-gray-300'
-                      }`}
-                    >
-                      {role}
-                    </button>
-                  ))}
+                  {(['All', 'Superuser', 'Standard User'] as const).map(
+                    (role) => (
+                      <button
+                        key={role}
+                        onClick={() => setRoleFilter(role)}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                          roleFilter === role
+                            ? 'bg-black text-white'
+                            : 'bg-white border border-gray-200 text-gray-700 hover:border-gray-300'
+                        }`}
+                      >
+                        {role}
+                      </button>
+                    )
+                  )}
                 </div>
                 <p className="text-xs text-gray-500">
                   Showing {filteredUsers.length} of {users.length} users
@@ -1126,7 +1292,7 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
                     <thead>
                       <tr className="border-b border-gray-200 bg-gray-50/70 text-xs font-medium text-gray-500 uppercase tracking-wider">
                         <th className="py-3.5 px-6">User</th>
-                        <th className="py-3.5 px-4">Role</th>
+                        <th className="py-3.5 px-4">Category</th>
                         <th className="py-3.5 px-4">Department</th>
                         <th className="py-3.5 px-4">Status</th>
                         <th className="py-3.5 px-4">Last Active</th>
@@ -1177,16 +1343,10 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
                                 }
                                 className="text-xs font-medium px-2.5 py-1.5 rounded-md border border-gray-200 bg-white text-gray-800 cursor-pointer focus:outline-none focus:border-black"
                               >
-                                <option value="Administrator">
-                                  Administrator
+                                <option value="Superuser">Superuser</option>
+                                <option value="Standard User">
+                                  Standard User
                                 </option>
-                                <option value="Policy Analyst">
-                                  Policy Analyst
-                                </option>
-                                <option value="State Focal Person">
-                                  State Focal Person
-                                </option>
-                                <option value="Viewer">Viewer</option>
                               </select>
                             )}
                           </td>
@@ -1226,13 +1386,24 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
                                 Protected
                               </span>
                             ) : (
-                              <button
-                                onClick={() => handleDeleteUser(u.id)}
-                                className="p-1.5 text-gray-400 hover:text-red-600 rounded-md transition-colors"
-                                aria-label={`Remove ${u.name}`}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  onClick={() => handleResendInvite(u)}
+                                  className="p-1.5 text-gray-400 hover:text-black rounded-md transition-colors"
+                                  title="Send password setup link"
+                                  aria-label={`Send password setup link to ${u.name}`}
+                                >
+                                  <Mail className="w-4 h-4" />
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteUser(u.id)}
+                                  className="p-1.5 text-gray-400 hover:text-red-600 rounded-md transition-colors"
+                                  title="Remove user"
+                                  aria-label={`Remove ${u.name}`}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
                             )}
                           </td>
                         </tr>
@@ -1374,45 +1545,34 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="usr-role">Role</Label>
+                  <Label htmlFor="usr-role">User Category</Label>
                   <select
                     id="usr-role"
                     value={newUserRole}
                     onChange={(e) => setNewUserRole(e.target.value as UserRole)}
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                   >
-                    <option value="Administrator">Administrator</option>
-                    <option value="Policy Analyst">Policy Analyst</option>
-                    <option value="State Focal Person">
-                      State Focal Person
-                    </option>
-                    <option value="Viewer">Viewer</option>
+                    <option value="Superuser">Superuser</option>
+                    <option value="Standard User">Standard User</option>
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="usr-status">Initial Status</Label>
-                  <select
-                    id="usr-status"
-                    value={newUserStatus}
-                    onChange={(e) =>
-                      setNewUserStatus(e.target.value as UserStatus)
-                    }
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                  >
-                    <option value="Active">Active</option>
-                    <option value="Invited">Invited</option>
-                  </select>
+                  <Label htmlFor="usr-dept">Department</Label>
+                  <Input
+                    id="usr-dept"
+                    placeholder="e.g. Health Financing"
+                    value={newUserDept}
+                    onChange={(e) => setNewUserDept(e.target.value)}
+                  />
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="usr-dept">Department</Label>
-                <Input
-                  id="usr-dept"
-                  placeholder="e.g. Health Financing"
-                  value={newUserDept}
-                  onChange={(e) => setNewUserDept(e.target.value)}
-                />
+              <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg text-xs text-gray-600 flex items-start gap-2">
+                <Mail className="w-4 h-4 text-gray-500 flex-shrink-0 mt-0.5" />
+                <span>
+                  Adding a new user will automatically send a password setup
+                  link to their email address so they can choose their password.
+                </span>
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
@@ -1420,14 +1580,23 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
                   type="button"
                   variant="outline"
                   onClick={() => setIsUserModalOpen(false)}
+                  disabled={isSendingInvite}
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
-                  className="bg-black text-white hover:bg-gray-800"
+                  disabled={isSendingInvite}
+                  className="bg-black text-white hover:bg-gray-800 gap-2"
                 >
-                  Create User
+                  {isSendingInvite ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Sending link...</span>
+                    </>
+                  ) : (
+                    <span>Send Password Link</span>
+                  )}
                 </Button>
               </div>
             </form>

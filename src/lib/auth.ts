@@ -65,3 +65,65 @@ export function verifySessionToken(
     return null;
   }
 }
+
+export interface PasswordSetPayload {
+  email: string;
+  name: string;
+  role: 'Superuser' | 'Standard User';
+  exp: number;
+}
+
+export function createPasswordSetToken(
+  email: string,
+  name: string,
+  role: 'Superuser' | 'Standard User'
+): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      email: email.trim().toLowerCase(),
+      name: name.trim(),
+      role,
+      exp: Date.now() + 1000 * 60 * 60 * 48, // 48 hours
+    })
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(`pwset:${payload}`)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+export function verifyPasswordSetToken(
+  token: string | undefined | null
+): PasswordSetPayload | null {
+  if (!token) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+
+  const [payload, sig] = parts;
+  const expectedSig = crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(`pwset:${payload}`)
+    .digest('base64url');
+
+  const sigBuf = Buffer.from(sig);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (
+    sigBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(sigBuf, expectedBuf)
+  ) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(payload, 'base64url').toString('utf8')
+    ) as PasswordSetPayload;
+    if (!parsed?.email || !parsed?.exp || Date.now() > parsed.exp) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}

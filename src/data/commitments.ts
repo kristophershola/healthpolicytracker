@@ -33,11 +33,7 @@ export interface PartnerItem {
   commitmentsTracked: number;
 }
 
-export type UserRole =
-  | 'Administrator'
-  | 'Policy Analyst'
-  | 'State Focal Person'
-  | 'Viewer';
+export type UserRole = 'Superuser' | 'Standard User';
 
 export type UserStatus = 'Active' | 'Invited' | 'Suspended';
 
@@ -196,7 +192,7 @@ export const INITIAL_USERS: ManagedUser[] = [
     id: 'usr-1',
     name: 'ISMPH Admin',
     email: 'admin@ismph.org',
-    role: 'Administrator',
+    role: 'Superuser',
     department: 'Executive & Governance',
     status: 'Active',
     lastActive: 'Online now',
@@ -206,7 +202,7 @@ export const INITIAL_USERS: ManagedUser[] = [
     id: 'usr-2',
     name: 'Dr. Amina Bello',
     email: 'amina.bello@ismph.org',
-    role: 'Policy Analyst',
+    role: 'Superuser',
     department: 'Health Financing',
     status: 'Active',
     lastActive: '14 mins ago',
@@ -215,7 +211,7 @@ export const INITIAL_USERS: ManagedUser[] = [
     id: 'usr-3',
     name: 'Chukwuemeka Okafor',
     email: 'c.okafor@ismph.org',
-    role: 'State Focal Person',
+    role: 'Standard User',
     department: 'Subnational Tracking',
     status: 'Active',
     lastActive: '2 hours ago',
@@ -224,7 +220,7 @@ export const INITIAL_USERS: ManagedUser[] = [
     id: 'usr-4',
     name: 'Fatima Yusuf',
     email: 'fatima.yusuf@ismph.org',
-    role: 'Policy Analyst',
+    role: 'Standard User',
     department: 'Maternal & Child Health',
     status: 'Invited',
     lastActive: 'Invite sent 1d ago',
@@ -233,7 +229,7 @@ export const INITIAL_USERS: ManagedUser[] = [
     id: 'usr-5',
     name: 'Tunde Adeyemi',
     email: 'tunde.adeyemi@ismph.org',
-    role: 'Viewer',
+    role: 'Standard User',
     department: 'Media & Advocacy',
     status: 'Suspended',
     lastActive: '12 days ago',

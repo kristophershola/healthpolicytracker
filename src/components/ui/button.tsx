@@ -25,8 +25,7 @@ const buttonVariants = cva(
         lg: "h-11 rounded-md px-8",
         icon: "h-10 w-10",
         "icon-sm": "h-8 w-8",
-        "icon-xs": "h-7 w-7",
-        "icon-lg": "h-10 w-10",
+        "icon-lg": "h-11 w-11",
       },
     },
     defaultVariants: {

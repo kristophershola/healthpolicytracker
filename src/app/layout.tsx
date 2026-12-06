@@ -8,11 +8,13 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'OpenPolicy - Policy Intelligence for Smarter Decisions',
+  title:
+    'OpenPolicy - Track Health Commitments. Measure Real Progress. Demand Accountability.',
   description:
     'OpenPolicy helps organizations track legislation, understand regulatory changes, and act on policy developments with AI-powered insights.',
   openGraph: {
-    title: 'OpenPolicy - Policy Intelligence for Smarter Decisions',
+    title:
+      'OpenPolicy - Track Health Commitments. Measure Real Progress. Demand Accountability.',
     description:
       'Track legislation, understand regulatory changes, and act on policy developments with AI-powered insights.',
     images: [
@@ -23,7 +25,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'OpenPolicy - Policy Intelligence for Smarter Decisions',
+    title:
+      'OpenPolicy - Track Health Commitments. Measure Real Progress. Demand Accountability.',
     description:
       'Track legislation, understand regulatory changes, and act on policy developments with AI-powered insights.',
     images: [
